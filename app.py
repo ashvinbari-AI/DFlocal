@@ -24,7 +24,7 @@ load_dotenv()
 PINECONE_API_KEY = os.getenv("PINECONE_API_KEY")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
-INDEX_NAME = "loksatta"
+INDEX_NAME = "test"
 
 # --------------------------------------------------
 # Load Models (Only Once)

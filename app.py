@@ -1,8 +1,7 @@
 import os
 from dotenv import load_dotenv
 import streamlit as st
-from pinecone import Pinecone
-from sentence_transformers import SentenceTransformer
+from pinecone import Pinecone, SearchQuery
 from google import genai
 
 # --------------------------------------------------
@@ -24,18 +23,12 @@ load_dotenv()
 PINECONE_API_KEY = os.getenv("PINECONE_API_KEY")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
-INDEX_NAME = "test"
+INDEX_NAME = "loksttapune"
+NAMESPACE = "__default__"
 
 # --------------------------------------------------
 # Load Models (Only Once)
 # --------------------------------------------------
-
-@st.cache_resource
-def load_embedding_model():
-    return SentenceTransformer(
-        "BAAI/bge-m3",
-        trust_remote_code=True
-    )
 
 @st.cache_resource
 def load_pinecone():
@@ -46,7 +39,6 @@ def load_pinecone():
 def load_gemini():
     return genai.Client(api_key=GEMINI_API_KEY)
 
-embed_model = load_embedding_model()
 index = load_pinecone()
 client = load_gemini()
 
@@ -109,32 +101,25 @@ if search:
     with st.spinner("शोध सुरू आहे..."):
 
         # -----------------------------
-        # Embedding
+        # Pinecone Search (embedding handled server-side by the index)
         # -----------------------------
 
-        query_embedding = embed_model.encode(
-            query,
-            normalize_embeddings=True
-        ).tolist()
-
-        # -----------------------------
-        # Pinecone Search
-        # -----------------------------
-
-        results = index.query(
-            vector=query_embedding,
-            top_k=top_k,
-            include_metadata=True
+        results = index.search_records(
+            namespace=NAMESPACE,
+            query=SearchQuery(
+                inputs={"text": query},
+                top_k=top_k
+            )
         )
 
         documents = []
         seen = set()
 
-        for match in results["matches"]:
+        for hit in results.result.hits:
 
-            meta = match["metadata"]
+            fields = hit.fields
 
-            text = meta["text"].strip()
+            text = fields["text"].strip()
 
             if text in seen:
                 continue
@@ -143,10 +128,10 @@ if search:
 
             documents.append({
 
-                "page": meta.get("page", 0),
-                "article_id": meta.get("article_id", 0),
-                "chunk": meta.get("chunk", 0),
-                "heading": meta.get("heading", ""),
+                "page": fields.get("page", 0),
+                "article_id": fields.get("article_id", 0),
+                "chunk": fields.get("chunk", 0),
+                "heading": fields.get("heading", ""),
                 "text": text
 
             })

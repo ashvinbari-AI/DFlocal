@@ -1,0 +1,26 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    env_file:
+      - .env
+    environment:
+      - SITE_PASSWORD=${SITE_PASSWORD:-1234}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-1234}
+    volumes:
+      # Without this, clients added/edited/deleted through the admin UI
+      # would vanish on the next `docker compose up --build` since
+      # clients.json is otherwise baked into the image at build time.
+      - ./backend/clients.json:/app/clients.json
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped

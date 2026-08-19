@@ -1,0 +1,31 @@
+# Used on the deployment server (EC2) — pulls the images the CD pipeline
+# already built and pushed to GHCR, instead of building from source like
+# docker-compose.yml does for local dev. The CD workflow copies this file
+# to the server as docker-compose.yml on every deploy.
+#
+# Expects, already present in the same directory on the server (not
+# managed by CD — set these up once, see deploy/ec2-setup.sh):
+#   .env          — real secrets, see .env.example
+#   clients.json  — seeded once from backend/clients.json, then persisted
+
+services:
+  backend:
+    image: ghcr.io/ashvinbari-ai/dflocal-backend:latest
+    env_file:
+      - .env
+    environment:
+      - SITE_PASSWORD=${SITE_PASSWORD:-1234}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-1234}
+    volumes:
+      - ./clients.json:/app/clients.json
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  frontend:
+    image: ghcr.io/ashvinbari-ai/dflocal-frontend:latest
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped

@@ -14,7 +14,7 @@ load_dotenv()
 
 PINECONE_API_KEY = os.getenv("PINECONE_API_KEY")
 
-JSON_PATH = r"C:\Users\itstr\Desktop\DFlocal\output\loksatta_complete.json"
+JSON_PATH = r"C:\Users\itstr\Downloads\Loksatta_2026-08-17_ocr.json"
 
 INDEX_NAME = "loksttapune"
 NAMESPACE = "__default__"

@@ -1,0 +1,37 @@
+:root {
+  color-scheme: light;
+  --font-sans: 'Inter', 'Noto Sans Devanagari', 'Segoe UI', system-ui, sans-serif;
+
+  --bg: #f3f4f8;
+  --surface: #ffffff;
+  --border: #e4e7ec;
+  --text: #1a1d29;
+  --text-muted: #667085;
+
+  --brand-1: #4f46e5;
+  --brand-2: #7c3aed;
+  --brand-soft: #eef1ff;
+
+  --success: #15803d;
+  --success-bg: #ecfdf3;
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --warning-bg: #fffbeb;
+  --warning-border: #f0c14b;
+  --warning-text: #92620a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3 {
+  font-family: 'Noto Sans Devanagari', var(--font-sans);
+}

@@ -345,3 +345,59 @@ END
 {doc['text']}
 """
             )
+
+# --------------------------------------------------
+# Admin — Danger Zone (password protected)
+# --------------------------------------------------
+
+ADMIN_PASSWORD = "1234"
+
+st.divider()
+
+with st.expander("⚙️ Admin"):
+
+    admin_password = st.text_input(
+        "पासवर्ड टाका",
+        type="password",
+        key="admin_password"
+    )
+
+    if admin_password == ADMIN_PASSWORD:
+
+        st.markdown(
+            """
+            <style>
+            .st-key-delete_all_btn button {
+                background-color: #dc2626 !important;
+                color: white !important;
+                border: 1px solid #b91c1c !important;
+            }
+            .st-key-delete_all_btn button:hover {
+                background-color: #b91c1c !important;
+                border-color: #991b1b !important;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True
+        )
+
+        st.warning("⚠️ हे बटण Pinecone Index मधील सर्व डेटा कायमचा हटवेल. ही क्रिया परत करता येणार नाही.")
+
+        confirm = st.checkbox(
+            "मला खात्री आहे, सर्व डेटा हटवायचा आहे.",
+            key="confirm_delete"
+        )
+
+        if st.button(
+            "🗑️ सर्व डेटा हटवा (Delete All)",
+            key="delete_all_btn",
+            disabled=not confirm
+        ):
+
+            with st.spinner("डेटा हटवला जात आहे..."):
+                index.delete(delete_all=True, namespace=NAMESPACE)
+
+            st.success("✅ सर्व डेटा यशस्वीरित्या हटवला गेला.")
+
+    elif admin_password:
+        st.error("चुकीचा पासवर्ड.")

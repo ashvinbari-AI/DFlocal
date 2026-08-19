@@ -1,12 +1,17 @@
 
 ## ashvin changes
-streamlit==1.57.0
 python-dotenv==1.1.1
 pinecone==7.3.0
 google-genai==1.37.0
 numpy==2.3.2
 scikit-learn==1.7.1
 tqdm==4.67.1
-requests==2.32.5 
+requests==2.32.5
 fpdf2==2.8.4
 #pip install streamlit-desktop-app
+
+## react + fastapi backend
+fastapi==0.115.6
+uvicorn==0.34.0
+markdown==3.10.3
+uharfbuzz==0.56.0
